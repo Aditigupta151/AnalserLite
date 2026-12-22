@@ -1,4 +1,4 @@
-# AnalyserLite — AI-Powered BI Platform v2.0
+# AnalyserLite — AI-Powered BI Platform 
 
 > Inspired by Power BI · Built with Flask + Pandas · Enhanced per Architecture Blueprint
 
@@ -46,7 +46,7 @@ CSV / Excel / SQL / API
   Reports Engine
 ```
 
-## 🧩 Feature Modules
+##  Feature Modules
 
 - **`modules/analyzer.py`** — Column stats, extended statistics, summary
 - **`modules/data_loader.py`** — CSV/Excel loading
@@ -55,7 +55,7 @@ CSV / Excel / SQL / API
 - **`modules/forecasting.py`** — Linear, Moving Average, Prophet (stub), LSTM (stub) with confidence intervals
 - **`modules/ai_query.py`** — Claude API for natural language → chart mapping
 
-## 🔑 AI Insights
+##  AI Insights
 
 Set your Anthropic API key for full AI:
 ```bash
@@ -65,7 +65,7 @@ python app.py
 
 Without a key, AI falls back to smart rule-based analysis.
 
-## 🗺️ Roadmap
+##  Roadmap
 
 | Version | Features |
 |---------|----------|
