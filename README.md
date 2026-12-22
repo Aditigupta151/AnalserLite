@@ -2,39 +2,29 @@
 
 > Inspired by Power BI · Built with Flask + Pandas · Enhanced per Architecture Blueprint
 
-## 🚀 Quick Start
-
-```bash
-pip install -r requirements.txt
-python app.py
-```
-
-Open → http://localhost:5050
-
 **Demo Accounts:**
 | Username | Password | Role |
 |----------|----------|------|
 | admin    | admin123 | Admin |
 | demo     | demo123  | Analyst |
 
-## 📄 Pages Implemented (per Blueprint)
+## Pages Implemented (per Blueprint)
 
-| # | Page | Status |
-|---|------|--------|
-| 1 | Login | ✅ |
-| 2 | Home Dashboard | ✅ |
-| 3 | Dataset Manager | ✅ |
-| 4 | Dataset Preview | ✅ |
-| 5 | Visual ETL Builder | ✅ |
-| 6 | Data Modeling | ✅ |
-| 7 | Dashboard Builder | ✅ |
-| 8 | Chart Builder (Viewer) | ✅ |
-| 9 | AI Insights | ✅ |
-| 10 | Forecasting | ✅ |
-| 11 | Reports | ✅ |
-|   | Settings & Profile | ✅ |
+| # | Page | 
+|---|------|
+| 1 | Login 
+| 2 | Home Dashboard 
+| 3 | Dataset Manager 
+| 4 | Dataset Preview 
+| 5 | Visual ETL Builder 
+| 6 | Data Modeling 
+| 7 | Dashboard Builder 
+| 8 | Chart Builder (Viewer)
+| 9 | AI Insights
+| 10 | Forecasting
+| 11 | Reports 
 
-## 🏗️ Architecture
+##  Architecture
 
 ```
 CSV / Excel / SQL / API
