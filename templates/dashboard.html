@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnalyserLite — BI Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0b0d14;--ink2:#161923;--sidebar-w:220px;--topbar-h:56px;
+  --muted:#6b7280;--border:#e5e7eb;--surface:#f8fafc;--white:#ffffff;
+  --accent:#3b82f6;--accent-d:#2563eb;--accent-l:#eff6ff;
+  --text:#111827;--text2:#374151;
+  --purple:#8b5cf6;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--cyan:#06b6d4;
+  --c1:#3b82f6;--c2:#8b5cf6;--c3:#10b981;--c4:#f59e0b;--c5:#ef4444;--c6:#06b6d4;
+}
+body{font-family:"Inter",sans-serif;background:var(--surface);color:var(--text);height:100vh;overflow:hidden;display:flex}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid rgba(255,255,255,0.04)}
+.sidebar-logo{display:flex;align-items:center;gap:9px;padding:16px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.logo-mark{width:28px;height:28px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:15px;height:15px}
+.logo-text{font-size:14px;font-weight:700;color:#fff;letter-spacing:-0.2px}
+.logo-sub{font-size:9px;color:rgba(255,255,255,0.3);font-weight:400;letter-spacing:0.5px;text-transform:uppercase;display:block;margin-top:1px}
+.sidebar-section{padding:12px 10px 4px}
+.sidebar-section-label{font-size:9.5px;font-weight:600;letter-spacing:0.8px;color:rgba(255,255,255,0.22);text-transform:uppercase;padding:0 6px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 8px;border-radius:7px;cursor:pointer;color:rgba(255,255,255,0.42);font-size:13px;font-weight:400;transition:all 0.13s;margin-bottom:1px;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.75)}
+.nav-item.active{background:rgba(59,130,246,0.18);color:#fff}
+.nav-item.active .nav-icon{color:var(--accent)}
+.nav-icon{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;opacity:0.7}
+.nav-item.active .nav-icon{opacity:1}
+.sidebar-bottom{margin-top:auto;padding:10px;border-top:1px solid rgba(255,255,255,0.06)}
+.user-card{display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:8px;transition:background 0.13s;cursor:pointer}
+.user-card:hover{background:rgba(255,255,255,0.06)}
+.avatar{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.user-info{flex:1;overflow:hidden}
+.user-name{font-size:12px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:rgba(255,255,255,0.32)}
+.logout-btn{background:none;border:none;color:rgba(255,255,255,0.28);cursor:pointer;padding:3px;border-radius:4px;transition:color 0.13s;display:flex}
+.logout-btn:hover{color:rgba(255,255,255,0.65)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:var(--topbar-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text);flex:1}
+.badge{padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:500}
+.badge-blue{background:var(--accent-l);color:var(--accent)}
+.badge-green{background:#ecfdf5;color:var(--green)}
+.badge-purple{background:#f3f0ff;color:var(--purple)}
+.upload-btn{display:flex;align-items:center;gap:6px;padding:0 13px;height:32px;background:var(--accent);color:#fff;border:none;border-radius:7px;font-size:12.5px;font-weight:500;font-family:"Inter",sans-serif;cursor:pointer;transition:background 0.13s}
+.upload-btn:hover{background:var(--accent-d)}
+.content{flex:1;overflow-y:auto;padding:22px}
+.page{display:none}
+.page.active{display:block}
+.card{background:var(--white);border:1px solid var(--border);border-radius:11px}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13.5px;font-weight:600;color:var(--text)}
+.card-body{padding:16px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-radius:11px;padding:18px 20px;position:relative;overflow:hidden}
+.kpi-card::before{content:"";position:absolute;top:0;left:0;width:3px;height:100%}
+.kpi-card.kpi-blue::before{background:var(--c1)}
+.kpi-card.kpi-green::before{background:var(--c3)}
+.kpi-card.kpi-amber::before{background:var(--c4)}
+.kpi-card.kpi-purple::before{background:var(--c2)}
+.kpi-label{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0.3px;text-transform:uppercase;margin-bottom:8px}
+.kpi-value{font-size:28px;font-weight:700;letter-spacing:-0.8px;color:var(--text)}
+.kpi-sub{font-size:11.5px;color:var(--muted);margin-top:5px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:22px}
+.chart-wrap{position:relative;height:240px}
+.chart-type-btn{padding:3px 9px;border:1px solid var(--border);border-radius:5px;background:none;font-size:11.5px;font-family:"Inter",sans-serif;cursor:pointer;color:var(--muted);transition:all 0.13s}
+.chart-type-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chart-type-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+.table-wrap{overflow-x:auto;max-height:400px;overflow-y:auto}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table thead th{padding:9px 14px;text-align:left;background:var(--surface);border-bottom:1px solid var(--border);font-weight:500;color:var(--muted);white-space:nowrap;font-size:11px;text-transform:uppercase;letter-spacing:0.3px;position:sticky;top:0;z-index:1}
+.data-table tbody td{padding:8px 14px;border-bottom:1px solid #f3f4f6;color:var(--text2);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.data-table tbody tr:hover{background:#f9fafb}
+.ctrl-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.ctrl-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ctrl-group label{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.3px}
+.ctrl-select,.ctrl-input{height:36px;border:1px solid var(--border);border-radius:7px;padding:0 11px;font-size:13px;font-family:"Inter",sans-serif;color:var(--text);background:var(--white);outline:none;transition:border-color 0.13s}
+.ctrl-select:focus,.ctrl-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+.btn{height:36px;padding:0 16px;border:none;border-radius:7px;font-size:13px;font-weight:500;font-family:"Inter",sans-serif;cursor:pointer;transition:all 0.13s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-d)}
+.btn-secondary{background:none;color:var(--text2);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:none;color:var(--red);border:1px solid #fca5a5}
+.btn-danger:hover{background:#fef2f2}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-purple:hover{background:#7c3aed}
+.btn-sm{height:28px;padding:0 11px;font-size:11.5px}
+.upload-zone{border:2px dashed var(--border);border-radius:11px;padding:40px 24px;text-align:center;background:var(--white);transition:all 0.15s;cursor:pointer;margin-bottom:20px}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:var(--accent-l)}
+.upload-icon-wrap{width:44px;height:44px;background:var(--accent-l);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.upload-title{font-size:15px;font-weight:600;margin-bottom:5px}
+.upload-sub{font-size:13px;color:var(--muted)}
+#fileInput{display:none}
+.ds-list{display:flex;flex-direction:column;gap:10px}
+.ds-item{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:14px;transition:border-color 0.13s}
+.ds-item:hover{border-color:var(--accent)}
+.ds-item.active-ds{border-color:var(--accent);background:var(--accent-l)}
+.ds-icon{width:38px;height:38px;background:var(--accent-l);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ds-info{flex:1;min-width:0}
+.ds-name{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.ds-actions{display:flex;gap:6px;flex-shrink:0}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat-chip{background:var(--white);border:1px solid var(--border);border-radius:9px;padding:13px 15px}
+.stat-chip-label{font-size:10.5px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:5px}
+.stat-chip-value{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.stat-chip-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.col-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.col-stat-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:13px}
+.col-stat-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col-stat-type{display:inline-block;padding:1px 7px;border-radius:4px;font-size:10px;font-weight:500;margin-bottom:8px}
+.type-num{background:#dbeafe;color:#1d4ed8}
+.type-str{background:#fce7f3;color:#be185d}
+.type-dt{background:#d1fae5;color:#065f46}
+.col-stat-bar{height:4px;background:#e5e7eb;border-radius:2px;margin-bottom:6px;overflow:hidden}
+.col-stat-bar-fill{height:100%;background:var(--accent);border-radius:2px}
+.col-stat-rows{display:flex;flex-direction:column;gap:3px}
+.col-stat-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.col-stat-row strong{color:var(--text);font-weight:500}
+.etl-layout{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.etl-steps{display:flex;flex-direction:column;gap:8px}
+.etl-step{background:var(--white);border:1px solid var(--border);border-radius:9px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.step-icon{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-info{flex:1;min-width:0}
+.step-name{font-size:12.5px;font-weight:500}
+.step-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.step-remove{background:none;border:none;color:var(--muted);cursor:pointer;padding:3px;border-radius:4px;transition:color 0.13s}
+.step-remove:hover{color:var(--red)}
+.etl-add-btn{background:none;border:2px dashed var(--border);border-radius:9px;padding:11px;width:100%;font-size:13px;color:var(--muted);cursor:pointer;transition:all 0.13s;font-family:"Inter",sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.etl-add-btn:hover{border-color:var(--accent);color:var(--accent)}
+.etl-log{font-family:"JetBrains Mono",monospace;font-size:11.5px;background:#0b0d14;color:#a3e635;border-radius:9px;padding:14px;max-height:160px;overflow-y:auto;line-height:1.7;white-space:pre-wrap}
+.ai-input{flex:1;height:44px;border:1px solid var(--border);border-radius:9px;padding:0 16px;font-size:14px;font-family:"Inter",sans-serif;color:var(--text);outline:none;transition:all 0.13s}
+.ai-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,0.1)}
+.chip{padding:5px 12px;background:var(--surface);border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--text2);cursor:pointer;transition:all 0.13s}
+.chip:hover{border-color:var(--purple);color:var(--purple);background:#f3f0ff}
+.ai-insight-box{background:linear-gradient(135deg,#f3f0ff,#eff6ff);border:1px solid #ddd6fe;border-radius:10px;padding:16px;margin-top:16px;font-size:13.5px;color:var(--text2);line-height:1.7;display:none}
+.insight-label{font-size:11px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.period-btn{padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:none;font-size:12.5px;font-family:"Inter",sans-serif;cursor:pointer;color:var(--muted);transition:all 0.13s}
+.period-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.model-card{background:var(--white);border:1px solid var(--border);border-radius:9px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all 0.13s}
+.model-card:hover,.model-card.active{border-color:var(--accent);background:var(--accent-l)}
+.model-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background 0.13s}
+.model-card.active .model-dot{background:var(--accent)}
+.report-item{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.report-icon{width:38px;height:38px;background:#fef3c7;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.report-info{flex:1}
+.report-name{font-size:13.5px;font-weight:500}
+.report-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.export-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.export-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all 0.15s}
+.export-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.07)}
+.export-card-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.export-card-name{font-size:13.5px;font-weight:500}
+.export-card-desc{font-size:11.5px;color:var(--muted);margin-top:3px}
+.activity-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid #f3f4f6}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.activity-text{font-size:13px;color:var(--text2);line-height:1.5}
+.activity-time{font-size:11px;color:var(--muted);margin-top:2px}
+.step-type-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.step-type-opt{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;cursor:pointer;transition:all 0.13s;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500}
+.step-type-opt:hover{border-color:var(--accent);background:var(--accent-l)}
+.builder-layout{display:grid;grid-template-columns:200px 1fr 200px;gap:16px}
+.builder-panel{background:var(--white);border:1px solid var(--border);border-radius:11px;overflow:hidden;display:flex;flex-direction:column;min-height:400px}
+.builder-panel-header{padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:0.4px}
+.widget-lib-item{padding:9px 11px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.13s;display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:500;margin-bottom:6px}
+.widget-lib-item:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-l)}
+.builder-canvas{flex:1;padding:16px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;background:var(--surface)}
+.canvas-placeholder{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:13px;gap:10px;padding:60px 0}
+.canvas-widget{background:var(--white);border:2px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all 0.13s;position:relative}
+.canvas-widget:hover,.canvas-widget.selected{border-color:var(--accent)}
+.w-remove{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;border:none;border-radius:4px;width:18px;height:18px;cursor:pointer;font-size:10px;display:none;align-items:center;justify-content:center}
+.canvas-widget:hover .w-remove{display:flex}
+.w-kpi{width:155px}
+.w-chart{width:270px}
+.w-table{width:100%}
+.model-table{background:var(--surface);border:2px solid var(--border);border-radius:10px;width:180px;position:absolute;user-select:none}
+.model-table-header{background:var(--ink);color:#fff;padding:9px 12px;border-radius:8px 8px 0 0;font-size:12.5px;font-weight:600}
+.model-table-col{padding:8px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;cursor:pointer}
+.model-table-col:hover{background:var(--accent-l);color:var(--accent)}
+.model-table-col:last-child{border-bottom:none}
+.col-dtype{font-size:10px;color:var(--muted);margin-left:auto;font-family:"JetBrains Mono",monospace}
+.pk-badge{font-size:9px;background:#fef3c7;color:#b45309;padding:1px 5px;border-radius:3px;font-weight:600}
+.modeling-canvas{background:var(--white);border:1px solid var(--border);border-radius:11px;padding:24px;min-height:400px;position:relative}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f3f4f6}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-size:13.5px;color:var(--text2)}
+.settings-desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#d1d5db;border-radius:22px;transition:0.3s}
+.toggle-slider::before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;left:3px;bottom:3px;transition:0.3s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:13.5px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,0.25);transform:translateY(80px);opacity:0;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);z-index:9999;max-width:340px}
+.toast.show{transform:translateY(0);opacity:1}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{padding:40px;text-align:center;color:var(--muted);font-size:13px}
+.empty-state-icon{width:44px;height:44px;background:var(--surface);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:999;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:13px;padding:24px;width:480px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:16px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.3px}
+.form-control{width:100%;height:38px;border:1px solid var(--border);border-radius:7px;padding:0 12px;font-size:13.5px;font-family:"Inter",sans-serif;color:var(--text);outline:none;transition:border-color 0.13s}
+.form-control:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-hdr h2{font-size:17px;font-weight:700;color:var(--text)}
+.section-hdr p{font-size:13px;color:var(--muted);margin-top:2px}
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:500}
+.tag-up{background:#d1fae5;color:#065f46}
+.tag-down{background:#fee2e2;color:#991b1b}
+.forecast-stat{background:var(--white);border:1px solid var(--border);border-radius:9px;padding:12px;text-align:center}
+.forecast-stat-val{font-size:20px;font-weight:700;color:var(--text)}
+.forecast-stat-lbl{font-size:11px;color:var(--muted);margin-top:3px}
+</style>
+
+<style>
+/* ── DRAG AND DROP ── */
+.widget-lib-item[draggable]{cursor:grab}
+.widget-lib-item[draggable]:active{cursor:grabbing}
+.builder-canvas.drag-over{background:#eff6ff;border:2px dashed var(--accent)}
+.canvas-widget{position:absolute;min-width:200px;min-height:120px;cursor:move;user-select:none}
+.canvas-widget.w-kpi{min-width:170px;min-height:110px}
+.canvas-widget.w-table{min-width:400px;min-height:200px}
+.canvas-widget-title{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.4px;cursor:move;display:flex;align-items:center;justify-content:space-between}
+.widget-actions{display:flex;gap:4px;opacity:0;transition:opacity 0.15s}
+.canvas-widget:hover .widget-actions{opacity:1}
+.widget-action-btn{background:none;border:1px solid var(--border);border-radius:4px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px;color:var(--muted);transition:all 0.13s}
+.widget-action-btn:hover{background:var(--accent-l);border-color:var(--accent);color:var(--accent)}
+.widget-action-btn.del:hover{background:#fee2e2;border-color:#fca5a5;color:var(--red)}
+.canvas-area{position:relative;flex:1;overflow:auto;background:repeating-linear-gradient(0deg,transparent,transparent 23px,#f3f4f6 24px),repeating-linear-gradient(90deg,transparent,transparent 23px,#f3f4f6 24px);background-size:24px 24px;min-height:500px}
+.kpi-widget-val{font-size:32px;font-weight:800;color:var(--text);letter-spacing:-1px;margin:10px 0 4px}
+.kpi-widget-label{font-size:12px;color:var(--muted)}
+.kpi-widget-col{font-size:11px;color:var(--accent);font-weight:500;margin-top:4px}
+/* ── RESIZE HANDLE ── */
+.resize-handle{position:absolute;bottom:4px;right:4px;width:12px;height:12px;cursor:nwse-resize;opacity:0.4}
+.canvas-widget:hover .resize-handle{opacity:1}
+/* ── PRINT / PDF ── */
+@media print{
+  .sidebar,.topbar,.no-print{display:none!important}
+  .main{display:block!important;overflow:visible!important}
+  .content{overflow:visible!important;padding:0!important}
+  .page{display:none!important}
+  .page#page-print-view{display:block!important}
+  body{background:#fff!important;color:#000!important}
+  .canvas-area{background:#fff!important}
+  .canvas-widget{box-shadow:0 1px 4px rgba(0,0,0,0.1)!important;border:1px solid #e5e7eb!important}
+  .widget-actions,.resize-handle{display:none!important}
+}
+</style>
+
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="10" width="3" height="8" rx="1" fill="white"/><rect x="7" y="6" width="3" height="12" rx="1" fill="white" opacity="0.8"/><rect x="12" y="2" width="3" height="16" rx="1" fill="white" opacity="0.6"/><circle cx="17" cy="5" r="2" fill="white" opacity="0.4"/></svg>
+    </div>
+    <div><div class="logo-text">AnalyserLite</div><span class="logo-sub">BI Platform v2.0</span></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Workspace</div>
+    <a class="nav-item active" data-page="home" onclick="showPage('home');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></div>Home</a>
+    <a class="nav-item" data-page="datasets" onclick="showPage('datasets');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>Datasets</a>
+    <a class="nav-item" data-page="preview" onclick="showPage('preview');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>Data Preview</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a class="nav-item" data-page="charts" onclick="showPage('charts');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>Chart Builder</a>
+    <a class="nav-item" data-page="ai" onclick="showPage('ai');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>AI Insights</a>
+    <a class="nav-item" data-page="forecast" onclick="showPage('forecast');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>Forecasting</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Build</div>
+    <a class="nav-item" data-page="etl" onclick="showPage('etl');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7-7 7 7"/></svg></div>ETL Builder</a>
+    <a class="nav-item" data-page="modeling" onclick="showPage('modeling');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>Data Modeling</a>
+    <a class="nav-item" data-page="builder" onclick="showPage('builder');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard Builder</a>
+    <a class="nav-item" data-page="reports" onclick="showPage('reports');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div>Reports</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Account</div>
+    <a class="nav-item" data-page="settings" onclick="showPage('settings');return false;" href="#">
+      <div class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>Settings</a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar">{{ user.avatar }}</div>
+      <div class="user-info"><div class="user-name">{{ user.name }}</div><div class="user-role">{{ user.role }}</div></div>
+      <a href="/logout" class="logout-btn" title="Sign out"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></a>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Home</div>
+    <div id="active-ds-badge" style="display:none"><span class="badge badge-green" id="active-ds-name">No dataset</span></div>
+    <span class="badge badge-blue">{{ user.role }}</span>
+    <label for="fileInput" class="upload-btn" style="cursor:pointer">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload
+    </label>
+    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
+  </div>
+  <div class="content">
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+  <div class="section-hdr"><div><h2>Welcome back, {{ user.name.split()[0] }} &#x1F44B;</h2><p>Here's what's happening in your workspace</p></div><button class="btn btn-secondary btn-sm" onclick="loadHomeStats()">Refresh</button></div>
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-blue"><div class="kpi-label">Total Datasets</div><div class="kpi-value" id="h-datasets">0</div><div class="kpi-sub">uploaded files</div></div>
+    <div class="kpi-card kpi-purple"><div class="kpi-label">Dashboards</div><div class="kpi-value" id="h-dashboards">0</div><div class="kpi-sub">saved views</div></div>
+    <div class="kpi-card kpi-green"><div class="kpi-label">Reports</div><div class="kpi-value" id="h-reports">0</div><div class="kpi-sub">generated</div></div>
+    <div class="kpi-card kpi-amber"><div class="kpi-label">AI Insights</div><div class="kpi-value" id="h-ai">0</div><div class="kpi-sub">queries run</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-header"><span class="card-title">Recent Activity</span></div><div class="card-body" id="home-activity"><div class="empty-state">Upload a dataset to see activity</div></div></div>
+    <div class="card"><div class="card-header"><span class="card-title">Recent Datasets</span><button class="btn btn-secondary btn-sm" onclick="showPage('datasets')">View All</button></div><div class="card-body" id="home-datasets"><div class="empty-state">No datasets yet</div></div></div>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">Recent Reports</span><button class="btn btn-secondary btn-sm" onclick="showPage('reports')">View All</button></div><div class="card-body" id="home-reports"><div class="empty-state">No reports yet</div></div></div>
+</div>
+
+<!-- PAGE: DATASETS -->
+<div class="page" id="page-datasets">
+  <div class="section-hdr"><div><h2>Dataset Manager</h2><p>Upload and manage your data sources</p></div><label for="fileInput" class="btn btn-primary" style="cursor:pointer">Upload Dataset</label></div>
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-icon-wrap"><svg width="22" height="22" fill="none" stroke="#3b82f6" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+    <div class="upload-title">Drop your dataset here</div>
+    <div class="upload-sub">CSV, Excel (XLSX/XLS) — up to 100MB</div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <span class="badge badge-blue">CSV</span><span class="badge badge-green">Excel</span>
+      <span class="badge" style="background:#f3f4f6;color:#6b7280">SQL — Coming v3.0</span>
+      <span class="badge" style="background:#f3f4f6;color:#6b7280">API — Coming v3.0</span>
+    </div>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">Your Datasets</span><span id="ds-count-badge" class="badge badge-blue">0 datasets</span></div>
+    <div class="card-body"><div class="ds-list" id="dataset-list"><div class="empty-state"><div class="empty-state-icon"><svg width="22" height="22" fill="none" stroke="#9ca3af" stroke-width="1.5" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>No datasets uploaded yet</div></div></div>
+  </div>
+</div>
+
+<!-- PAGE: DATA PREVIEW -->
+<div class="page" id="page-preview">
+  <div class="section-hdr"><div><h2>Dataset Preview</h2><p id="preview-name">Select a dataset to explore</p></div><button class="btn btn-secondary btn-sm" onclick="showPage('etl')">Open in ETL Builder</button></div>
+  <div id="preview-no-data" class="card"><div class="empty-state">No dataset loaded. Upload a dataset first.</div></div>
+  <div id="preview-content" style="display:none">
+    <div class="stats-grid" id="preview-stats-grid"></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header"><span class="card-title">Column Statistics</span><span id="preview-col-count" class="badge badge-blue"></span></div>
+      <div class="card-body"><div class="col-stat-grid" id="col-stat-grid"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Interactive Data Table</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="ctrl-input" style="width:200px;height:30px;font-size:12px" id="table-search" placeholder="Search rows..." oninput="filterTable()">
+          <span id="preview-rows-badge" class="badge badge-green"></span>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead id="preview-thead"></thead><tbody id="preview-tbody"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: CHART BUILDER -->
+<div class="page" id="page-charts">
+  <div class="section-hdr"><div><h2>Chart Builder</h2><p>Visualize your data with interactive charts</p></div></div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-header"><span class="card-title">Controls</span></div>
+    <div class="card-body">
+      <div class="ctrl-row">
+        <div class="ctrl-group" style="flex:1"><label>Column</label><select class="ctrl-select" id="colSelect" onchange="loadValues()"><option>Select column...</option></select></div>
+        <div class="ctrl-group" style="flex:1"><label>Filter Value</label><select class="ctrl-select" id="filterVal"><option value="ALL">All values</option></select></div>
+        <div class="ctrl-group" style="flex:1"><label>Chart Type</label><select class="ctrl-select" id="chartTypeSelect"><option value="bar">Bar Chart</option><option value="pie">Pie Chart</option><option value="line">Line Chart</option><option value="doughnut">Doughnut</option></select></div>
+        <div class="ctrl-group"><label>&nbsp;</label><button class="btn btn-primary" onclick="generateChart()">Generate</button></div>
+        <div class="ctrl-group"><label>&nbsp;</label><button class="btn btn-secondary" onclick="exportChart()">Export PNG</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card" style="grid-column:1/-1">
+      <div class="card-header"><div class="card-title" id="mainChartTitle">Distribution</div>
+        <div style="display:flex;gap:6px">
+          <button class="chart-type-btn active" onclick="switchChartType('bar',this)">Bar</button>
+          <button class="chart-type-btn" onclick="switchChartType('pie',this)">Pie</button>
+          <button class="chart-type-btn" onclick="switchChartType('line',this)">Line</button>
+          <button class="chart-type-btn" onclick="switchChartType('doughnut',this)">Donut</button>
+        </div>
+      </div>
+      <div class="card-body"><div class="chart-wrap" id="mainChartWrap"><div class="empty-state" style="padding:40px">Select a column and click Generate</div></div></div>
+    </div>
+    <div class="card" id="scatterCard" style="display:none">
+      <div class="card-header"><div class="card-title">Correlation Scatter</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <select class="ctrl-select" style="height:28px;font-size:12px;width:110px" id="scatterX"></select>
+          <span style="font-size:12px;color:var(--muted)">vs</span>
+          <select class="ctrl-select" style="height:28px;font-size:12px;width:110px" id="scatterY"></select>
+          <button class="chart-type-btn active" onclick="generateScatter()">Plot</button>
+        </div>
+      </div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="scatterChart"></canvas></div></div>
+    </div>
+    <div class="card" id="summaryCard" style="display:none">
+      <div class="card-header"><div class="card-title">Column Statistics</div></div>
+      <div class="card-body" id="statsContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: AI INSIGHTS -->
+<div class="page" id="page-ai">
+  <div class="section-hdr"><div><h2>AI Insights</h2><p>Ask questions about your data in natural language</p></div><span class="badge badge-purple">Powered by Claude</span></div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-body">
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <input class="ai-input" type="text" id="aiQueryInput" placeholder="e.g. Show sales by region, What are the top 5 categories?" onkeydown="if(event.key==='Enter') runAI()">
+        <button class="btn btn-purple" id="aiBtn" onclick="runAI()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span id="aiBtnText">Analyse</span></button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="aiSuggestions"></div>
+    </div>
+  </div>
+  <div class="grid-2" id="aiResultGrid" style="display:none">
+    <div class="card" style="grid-column:1/-1">
+      <div class="card-header"><div class="card-title" id="aiChartTitle">AI Analysis</div></div>
+      <div class="card-body">
+        <div class="chart-wrap" id="aiChartWrap"></div>
+        <div class="ai-insight-box" id="aiInsightBox"><div class="insight-label">AI Insight</div><div id="aiInsightText"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Query History</span><button class="btn btn-secondary btn-sm" onclick="loadAIHistory()">Refresh</button></div>
+    <div class="card-body" id="ai-history-list"><div class="empty-state">No queries yet</div></div>
+  </div>
+</div>
+
+<!-- PAGE: FORECASTING -->
+<div class="page" id="page-forecast">
+  <div class="section-hdr"><div><h2>Forecasting</h2><p>Predict future trends using statistical models</p></div></div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-body">
+      <div class="ctrl-row" style="margin-bottom:16px">
+        <div class="ctrl-group" style="flex:1"><label>Numeric Column</label><select class="ctrl-select" id="forecastCol"><option>Select column...</option></select></div>
+        <div class="ctrl-group"><label>Forecast Period</label><div style="display:flex;gap:6px">
+          <button class="period-btn active" onclick="setPeriod(3,this)">3 Mo</button>
+          <button class="period-btn" onclick="setPeriod(6,this)">6 Mo</button>
+          <button class="period-btn" onclick="setPeriod(12,this)">12 Mo</button>
+        </div></div>
+        <div class="ctrl-group"><label>&nbsp;</label><button class="btn btn-primary" onclick="runForecast()">Run Forecast</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+        <div class="model-card active" onclick="setModel('linear',this)"><div class="model-dot"></div><div><div style="font-size:12.5px;font-weight:500">Linear Trend</div><div style="font-size:11px;color:var(--muted)">Fast, interpretable</div></div></div>
+        <div class="model-card" onclick="setModel('moving_average',this)"><div class="model-dot"></div><div><div style="font-size:12.5px;font-weight:500">Moving Average</div><div style="font-size:11px;color:var(--muted)">Smoothed trend</div></div></div>
+        <div class="model-card" onclick="setModel('prophet',this)"><div class="model-dot"></div><div><div style="font-size:12.5px;font-weight:500">Prophet</div><div style="font-size:11px;color:var(--muted)">Seasonal patterns</div></div></div>
+        <div class="model-card" onclick="setModel('lstm',this)"><div class="model-dot"></div><div><div style="font-size:12.5px;font-weight:500">LSTM</div><div style="font-size:11px;color:var(--muted)">Deep learning</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="forecast-stats-row" style="display:none;display:none;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px" id="fsr">
+    <div class="forecast-stat"><div class="forecast-stat-val" id="fc-mean">-</div><div class="forecast-stat-lbl">Historical Mean</div></div>
+    <div class="forecast-stat"><div class="forecast-stat-val" id="fc-std">-</div><div class="forecast-stat-lbl">Std Deviation</div></div>
+    <div class="forecast-stat"><div class="forecast-stat-val" id="fc-avg">-</div><div class="forecast-stat-lbl">Forecast Avg</div></div>
+    <div class="forecast-stat"><div class="forecast-stat-val" id="fc-dir">-</div><div class="forecast-stat-lbl">Trend Direction</div></div>
+  </div>
+  <div class="card" id="forecast-chart-card" style="display:none">
+    <div class="card-header"><div class="card-title" id="forecastChartTitle">Forecast</div></div>
+    <div class="card-body"><div style="position:relative;height:320px"><canvas id="forecastChart"></canvas></div></div>
+  </div>
+</div>
+
+<!-- PAGE: ETL BUILDER -->
+<div class="page" id="page-etl">
+  <div class="section-hdr"><div><h2>Visual ETL Builder</h2><p>Build transformation pipelines step by step</p></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-secondary" onclick="previewETL()">Preview</button><button class="btn btn-primary" onclick="saveETL()">Save as New Dataset</button></div>
+  </div>
+  <div class="etl-layout">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header"><span class="card-title">Pipeline Steps</span><span id="etl-step-count" class="badge badge-blue">0 steps</span></div>
+        <div class="card-body">
+          <div id="etl-steps-list" class="etl-steps"></div>
+          <button class="etl-add-btn" onclick="openAddStepModal()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Step</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Execution Log</span></div>
+        <div class="card-body" style="padding:10px"><div class="etl-log" id="etl-log">$ Awaiting pipeline execution...</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Preview Output</span><div id="etl-preview-meta" style="font-size:12px;color:var(--muted)"></div></div>
+      <div class="table-wrap" style="max-height:500px"><table class="data-table"><thead id="etl-preview-head"></thead><tbody id="etl-preview-body"></tbody></table></div>
+      <div id="etl-no-preview" class="empty-state">Run a preview to see transformed data</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: DATA MODELING -->
+<div class="page" id="page-modeling">
+  <div class="section-hdr"><div><h2>Data Modeling</h2><p>Visualize your table schema and relationships</p></div></div>
+  <div class="modeling-canvas" id="modeling-canvas">
+    <div id="modeling-placeholder" class="empty-state"><div class="empty-state-icon"><svg width="22" height="22" fill="none" stroke="#9ca3af" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>Load a dataset to see its schema here</div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="card-header"><span class="card-title">Relationship Types Supported</span></div>
+    <div class="card-body"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      <div style="padding:14px;background:var(--surface);border-radius:9px;border:1px solid var(--border)"><div style="font-size:13px;font-weight:600;margin-bottom:5px">One-to-One (1:1)</div><div style="font-size:12px;color:var(--muted)">Each record in Table A relates to exactly one record in Table B</div></div>
+      <div style="padding:14px;background:var(--surface);border-radius:9px;border:1px solid var(--border)"><div style="font-size:13px;font-weight:600;margin-bottom:5px">One-to-Many (1:N)</div><div style="font-size:12px;color:var(--muted)">One record in Table A relates to multiple records in Table B</div></div>
+      <div style="padding:14px;background:var(--surface);border-radius:9px;border:1px solid var(--border)"><div style="font-size:13px;font-weight:600;margin-bottom:5px">Many-to-Many (N:M)</div><div style="font-size:12px;color:var(--muted)">Multiple records in both tables relate to each other</div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- PAGE: DASHBOARD BUILDER -->
+<div class="page" id="page-builder">
+  <div class="section-hdr"><div><h2>Dashboard Builder</h2><p>Compose widgets into custom dashboards</p></div>
+    <div style="display:flex;gap:8px"><input class="ctrl-input" style="width:200px" id="dashboard-name-input" placeholder="Dashboard name..." value="My Dashboard"><button class="btn btn-secondary" onclick="loadDashboards()">Load</button><button class="btn btn-primary" onclick="saveDashboard()">Save</button></div>
+  </div>
+  <div class="builder-layout">
+    <div class="builder-panel">
+      <div class="builder-panel-header">Widget Library</div>
+      <div style="padding:12px">
+        <div class="widget-lib-item" onclick="addWidget('kpi')" data-type="kpi" draggable="true"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><path d="M14 7h7M14 12h7M14 17h7"/></svg>KPI Card</div>
+        <div class="widget-lib-item" onclick="addWidget('bar')" data-type="bar" draggable="true"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Bar Chart</div>
+        <div class="widget-lib-item" onclick="addWidget('line')" data-type="line" draggable="true"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Line Chart</div>
+        <div class="widget-lib-item" onclick="addWidget('pie')" data-type="pie" draggable="true"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/></svg>Pie Chart</div>
+        <div class="widget-lib-item" onclick="addWidget('table')" data-type="table" draggable="true"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Data Table</div>
+        <div class="widget-lib-item" onclick="addWidget('ai')" data-type="ai" draggable="true"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>AI Widget</div>
+      </div>
+    </div>
+    <div class="builder-panel" style="border-radius:11px">
+      <div class="builder-panel-header">Canvas</div>
+      <div class="canvas-area" id="builder-canvas"><div class="canvas-placeholder" id="canvas-placeholder"><svg width="40" height="40" fill="none" stroke="#d1d5db" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Click widgets from the library to add them</div></div>
+    </div>
+    <div class="builder-panel">
+      <div class="builder-panel-header">Properties</div>
+      <div id="properties-panel" style="padding:12px"><div style="font-size:12.5px;color:var(--muted);text-align:center;margin-top:30px">Select a widget to edit properties</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: REPORTS -->
+<div class="page" id="page-reports">
+  <div class="section-hdr"><div><h2>Reports</h2><p>Generate, export and schedule data reports</p></div><button class="btn btn-primary" onclick="openReportModal()">New Report</button></div>
+  <div class="export-grid">
+    <div class="export-card" onclick="quickExport('pdf')"><div class="export-card-icon" style="background:#fee2e2"><svg width="20" height="20" fill="none" stroke="#dc2626" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="export-card-name">Export PDF</div><div class="export-card-desc">Professional formatted report</div></div>
+    <div class="export-card" onclick="quickExport('excel')"><div class="export-card-icon" style="background:#d1fae5"><svg width="20" height="20" fill="none" stroke="#059669" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><div class="export-card-name">Export Excel</div><div class="export-card-desc">Download as .xlsx spreadsheet</div></div>
+    <div class="export-card" onclick="quickExport('ppt')"><div class="export-card-icon" style="background:#fce7f3"><svg width="20" height="20" fill="none" stroke="#db2777" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><div class="export-card-name">PowerPoint</div><div class="export-card-desc">Presentation-ready slides</div></div>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">Report List</span><button class="btn btn-secondary btn-sm" onclick="loadReports()">Refresh</button></div>
+    <div class="card-body" id="reports-list"><div class="empty-state">No reports yet</div></div>
+  </div>
+</div>
+
+<!-- PAGE: SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="section-hdr"><div><h2>Settings</h2><p>Account and platform preferences</p></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card"><div class="card-header"><span class="card-title">Profile</span></div><div class="card-body">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+        <div class="avatar" style="width:52px;height:52px;font-size:18px;border-radius:12px">{{ user.avatar }}</div>
+        <div><div style="font-size:15px;font-weight:600">{{ user.name }}</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px">{{ user.role }}</div></div>
+      </div>
+      <div class="form-group"><label>Display Name</label><input class="form-control" value="{{ user.name }}"></div>
+      <div class="form-group"><label>Role</label><input class="form-control" value="{{ user.role }}" readonly style="background:var(--surface)"></div>
+      <button class="btn btn-primary" onclick="showToast('Profile saved','success')">Save Changes</button>
+    </div></div>
+    <div class="card"><div class="card-header"><span class="card-title">Preferences</span></div><div class="card-body">
+      <div class="settings-row"><div><div class="settings-label">Dark Sidebar</div><div class="settings-desc">Use dark theme for navigation</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+      <div class="settings-row"><div><div class="settings-label">Auto-refresh Data</div><div class="settings-desc">Refresh datasets automatically</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+      <div class="settings-row"><div><div class="settings-label">AI Suggestions</div><div class="settings-desc">Show smart query suggestions</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+    </div></div>
+    <div class="card" style="grid-column:1/-1"><div class="card-header"><span class="card-title">Product Roadmap</span></div><div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <div style="padding:14px;background:var(--accent-l);border:1px solid #bfdbfe;border-radius:9px"><div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">v2.0 Current</div><div style="font-size:12px;color:var(--text2);line-height:1.7">Dataset Manager · KPI Cards · Filters · AI Insights</div></div>
+        <div style="padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:9px"><div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">v3.0</div><div style="font-size:12px;color:var(--text2);line-height:1.7">Visual ETL · Data Modeling · Drill Down</div></div>
+        <div style="padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:9px"><div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">v4.0</div><div style="font-size:12px;color:var(--text2);line-height:1.7">AI Copilot · Forecasting · Auto Dashboards</div></div>
+        <div style="padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:9px"><div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">v5.0</div><div style="font-size:12px;color:var(--text2);line-height:1.7">Real-Time Analytics · SaaS · Team Collaboration</div></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="addStepModal">
+  <div class="modal"><div class="modal-title">Add ETL Step</div><div class="step-type-picker" id="stepTypePicker"></div><div id="step-config-area"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addStepModal')">Cancel</button><button class="btn btn-primary" onclick="addETLStep()">Add Step</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="reportModal">
+  <div class="modal"><div class="modal-title">Generate Report</div>
+    <div class="form-group"><label>Report Name</label><input class="form-control" id="report-name-input" placeholder="e.g. Sales Summary Q2 2026"></div>
+    <div class="form-group"><label>Report Type</label><select class="form-control" id="report-type-select"><option value="Summary">Summary Report</option><option value="Detailed">Detailed Analysis</option><option value="KPI">KPI Dashboard</option><option value="Forecast">Forecast Report</option></select></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('reportModal')">Cancel</button><button class="btn btn-primary" onclick="generateReport()">Generate</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// ANALYSERLITE — COMPLETE FIXED JAVASCRIPT
+// Fixes: Dashboard drag-drop, widget rendering, export, load/save
+// ═══════════════════════════════════════════════════════════════
+const STATE = {
+  activeDataset: null, numericCols: [], allCols: [], dtypes: {},
+  mainChart: null, scatterChart: null, forecastChart: null, aiChart: null,
+  currentLabels: [], currentValues: [], currentColumn: '',
+  forecastPeriod: 3, forecastModel: 'linear',
+  etlSteps: [], allRows: [],
+  // Dashboard builder
+  canvasWidgets: {},        // id -> {id,type,title,column,aggregation,x,y,w,h}
+  widgetCharts: {},         // id -> Chart instance
+  draggingWidget: null,
+  dragOffsetX: 0, dragOffsetY: 0,
+  resizingWidget: null,
+  selectedWidgetId: null
+};
+const COLORS = ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#84cc16'];
+
+// ── PAGE NAV ──────────────────────────────────────────────────
+const PAGE_TITLES = {
+  home:'Home', datasets:'Dataset Manager', preview:'Data Preview',
+  charts:'Chart Builder', ai:'AI Insights', forecast:'Forecasting',
+  etl:'ETL Builder', modeling:'Data Modeling', builder:'Dashboard Builder',
+  reports:'Reports', settings:'Settings'
+};
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + name);
+  if (pg) pg.classList.add('active');
+  const nav = document.querySelector(`[data-page="${name}"]`);
+  if (nav) nav.classList.add('active');
+  document.getElementById('topbarTitle').textContent = PAGE_TITLES[name] || name;
+  if (name === 'home') loadHomeStats();
+  if (name === 'datasets') loadDatasetList();
+  if (name === 'preview' && STATE.activeDataset) loadPreview();
+  if (name === 'ai') loadAIHistory();
+  if (name === 'reports') loadReports();
+  if (name === 'modeling' && STATE.activeDataset) buildModelingView();
+  if (name === 'builder') initBuilderCanvas();
+}
+
+// ── FILE UPLOAD ───────────────────────────────────────────────
+document.getElementById('fileInput').addEventListener('change', e => {
+  if (e.target.files[0]) uploadFile(e.target.files[0]);
+});
+const uz = document.getElementById('uploadZone');
+if (uz) {
+  uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('dragover'); });
+  uz.addEventListener('dragleave', () => uz.classList.remove('dragover'));
+  uz.addEventListener('drop', e => { e.preventDefault(); uz.classList.remove('dragover'); if (e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0]); });
+}
+async function uploadFile(file) {
+  showToast('Uploading ' + file.name + '...', 'info');
+  const fd = new FormData(); fd.append('file', file);
+  try {
+    const r = await fetch('/upload', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (d.error) { showToast(d.error, 'error'); return; }
+    onDatasetLoaded(d);
+  } catch(e) { showToast('Upload failed', 'error'); }
+}
+function onDatasetLoaded(d) {
+  STATE.activeDataset = d.id;
+  STATE.allCols = d.columns;
+  STATE.dtypes = d.dtypes || {};
+  STATE.numericCols = d.columns.filter(c => STATE.dtypes[c] && (STATE.dtypes[c].startsWith('int') || STATE.dtypes[c].startsWith('float')));
+  document.getElementById('active-ds-badge').style.display = 'block';
+  document.getElementById('active-ds-name').textContent = '📊 ' + d.name;
+  populateColSelects(d.columns, d.dtypes);
+  showToast('Loaded: ' + d.name + ' (' + d.rows.toLocaleString() + ' rows)', 'success');
+  loadDatasetList(); loadHomeStats();
+}
+function populateColSelects(cols, dtypes) {
+  const cs = document.getElementById('colSelect');
+  if (cs) cs.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join('');
+  const numCols = dtypes ? cols.filter(c => dtypes[c] && (dtypes[c].startsWith('int') || dtypes[c].startsWith('float'))) : cols;
+  const fc = document.getElementById('forecastCol');
+  if (fc) fc.innerHTML = numCols.map(c => `<option value="${c}">${c}</option>`).join('');
+  const sx = document.getElementById('scatterX'), sy = document.getElementById('scatterY');
+  if (sx && sy) {
+    sx.innerHTML = numCols.map(c => `<option value="${c}">${c}</option>`).join('');
+    sy.innerHTML = numCols.map((c, i) => `<option value="${c}" ${i===1?'selected':''}>${c}</option>`).join('');
+    if (numCols.length >= 2) document.getElementById('scatterCard').style.display = 'block';
+  }
+  const chips = cols.slice(0, 4).map((c, i) => [`Show distribution of ${c}`, `Top values in ${c}`, `Analyze ${c} trends`, `Compare ${c} by category`][i] || `Show ${c}`);
+  const aiSug = document.getElementById('aiSuggestions');
+  if (aiSug) aiSug.innerHTML = chips.map(c => `<div class="chip" onclick="document.getElementById('aiQueryInput').value='${c}'">${c}</div>`).join('');
+}
+
+// ── HOME ──────────────────────────────────────────────────────
+async function loadHomeStats() {
+  try {
+    const d = await (await fetch('/api/home/stats')).json();
+    document.getElementById('h-datasets').textContent = d.datasets;
+    document.getElementById('h-dashboards').textContent = d.dashboards;
+    document.getElementById('h-reports').textContent = d.reports;
+    document.getElementById('h-ai').textContent = d.ai_insights;
+    renderHomeActivity(d.recent_activity);
+    renderHomeDatasets(d.recent_datasets);
+    renderHomeReports(d.recent_reports);
+  } catch(e) {}
+}
+function renderHomeActivity(items) {
+  const el = document.getElementById('home-activity');
+  if (!items || !items.length) { el.innerHTML = '<div class="empty-state">Upload a dataset to see activity</div>'; return; }
+  const icons = {
+    dataset: ['#dbeafe','#3b82f6','<path d="M12 3C7 3 3 5.69 3 9v6c0 3.31 4 6 9 6s9-2.69 9-6V9c0-3.31-4-6-9-6z"/>'],
+    report: ['#fef3c7','#f59e0b','<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>'],
+    ai: ['#f3f0ff','#8b5cf6','<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>']
+  };
+  el.innerHTML = items.map(item => {
+    const [bg, color, svgPath] = icons[item.type] || icons.dataset;
+    return `<div class="activity-item"><div class="activity-dot" style="background:${bg}"><svg width="14" height="14" fill="none" stroke="${color}" stroke-width="1.8" viewBox="0 0 24 24">${svgPath}</svg></div><div><div class="activity-text">${item.text}</div><div class="activity-time">${item.time}</div></div></div>`;
+  }).join('');
+}
+function renderHomeDatasets(items) {
+  const el = document.getElementById('home-datasets');
+  if (!items || !items.length) { el.innerHTML = '<div class="empty-state">No datasets yet</div>'; return; }
+  el.innerHTML = items.map(ds => `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f3f4f6"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ds.name}</div><div style="font-size:11px;color:var(--muted)">${(ds.rows||0).toLocaleString()} rows · ${ds.cols} cols</div></div><div style="font-size:11px;color:var(--muted);flex-shrink:0">${ds.created}</div></div>`).join('');
+}
+function renderHomeReports(items) {
+  const el = document.getElementById('home-reports');
+  if (!items || !items.length) { el.innerHTML = '<div class="empty-state">No reports yet</div>'; return; }
+  el.innerHTML = items.map(r => `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f3f4f6"><div style="font-size:13px;font-weight:500;flex:1">${r.name}</div><span class="badge badge-green">${r.type}</span><div style="font-size:11px;color:var(--muted)">${r.created}</div></div>`).join('');
+}
+
+// ── DATASET LIST ──────────────────────────────────────────────
+async function loadDatasetList() {
+  const r = await fetch('/api/datasets'); const d = await r.json();
+  const list = document.getElementById('dataset-list');
+  const badge = document.getElementById('ds-count-badge');
+  if (badge) badge.textContent = d.datasets.length + ' datasets';
+  if (!d.datasets.length) { list.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><svg width="22" height="22" fill="none" stroke="#9ca3af" stroke-width="1.5" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>No datasets uploaded yet</div>'; return; }
+  list.innerHTML = d.datasets.map(ds => `<div class="ds-item ${ds.id===STATE.activeDataset?'active-ds':''}"><div class="ds-icon"><svg width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="ds-info"><div class="ds-name">${ds.name}</div><div class="ds-meta">${(ds.rows||0).toLocaleString()} rows · ${ds.cols} cols · ${ds.created}</div></div><div class="ds-actions"><button class="btn btn-secondary btn-sm" onclick="activateDataset('${ds.id}')">Activate</button><button class="btn btn-secondary btn-sm" onclick="activateAndPreview('${ds.id}')">Preview</button><button class="btn btn-danger btn-sm" onclick="deleteDataset('${ds.id}')">Delete</button></div></div>`).join('');
+}
+async function activateDataset(id) {
+  const r = await fetch('/api/dataset/activate', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  const d = await r.json();
+  if (d.success) { onDatasetLoaded(d); showToast('Dataset activated', 'success'); loadDatasetList(); }
+}
+async function activateAndPreview(id) { await activateDataset(id); showPage('preview'); }
+async function deleteDataset(id) {
+  if (!confirm('Delete this dataset?')) return;
+  await fetch('/api/dataset/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  showToast('Dataset deleted', 'success');
+  if (STATE.activeDataset === id) { STATE.activeDataset = null; document.getElementById('active-ds-badge').style.display = 'none'; }
+  loadDatasetList(); loadHomeStats();
+}
+
+// ── DATA PREVIEW ──────────────────────────────────────────────
+async function loadPreview() {
+  if (!STATE.activeDataset) return;
+  try {
+    const r = await fetch('/api/dataset/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:STATE.activeDataset}) });
+    const d = await r.json();
+    if (d.error) { showToast(d.error, 'error'); return; }
+    document.getElementById('preview-no-data').style.display = 'none';
+    document.getElementById('preview-content').style.display = 'block';
+    document.getElementById('preview-name').textContent = d.name;
+    const ext = d.extended;
+    const totalMissing = ext.columns.reduce((a,c) => a+c.missing, 0);
+    const completeness = Math.round((1 - totalMissing / Math.max(d.rows * d.cols, 1)) * 100);
+    document.getElementById('preview-stats-grid').innerHTML = `
+      <div class="stat-chip"><div class="stat-chip-label">Total Rows</div><div class="stat-chip-value">${d.rows.toLocaleString()}</div><div class="stat-chip-sub">records</div></div>
+      <div class="stat-chip"><div class="stat-chip-label">Columns</div><div class="stat-chip-value">${d.cols}</div><div class="stat-chip-sub">fields</div></div>
+      <div class="stat-chip"><div class="stat-chip-label">Duplicate Rows</div><div class="stat-chip-value" style="color:${ext.duplicated_rows>0?'var(--amber)':'var(--green)'}">${ext.duplicated_rows}</div><div class="stat-chip-sub">${ext.duplicated_rows_pct}%</div></div>
+      <div class="stat-chip"><div class="stat-chip-label">Missing Values</div><div class="stat-chip-value" style="color:var(--amber)">${totalMissing}</div><div class="stat-chip-sub">across all cols</div></div>
+      <div class="stat-chip"><div class="stat-chip-label">Memory</div><div class="stat-chip-value">${ext.memory_mb} MB</div><div class="stat-chip-sub">in memory</div></div>
+      <div class="stat-chip"><div class="stat-chip-label">Completeness</div><div class="stat-chip-value" style="color:var(--green)">${completeness}%</div><div class="stat-chip-sub">data quality</div></div>`;
+    document.getElementById('preview-col-count').textContent = d.cols + ' columns';
+    document.getElementById('col-stat-grid').innerHTML = ext.columns.map(col => {
+      const isNum = col.dtype.includes('int') || col.dtype.includes('float');
+      const typeClass = isNum ? 'type-num' : col.dtype.includes('datetime') ? 'type-dt' : 'type-str';
+      const typeName = isNum ? 'numeric' : col.dtype.includes('datetime') ? 'datetime' : 'string';
+      let detail = '';
+      if (isNum) detail = `<div class="col-stat-rows"><div class="col-stat-row"><span>Min</span><strong>${col.min}</strong></div><div class="col-stat-row"><span>Max</span><strong>${col.max}</strong></div><div class="col-stat-row"><span>Mean</span><strong>${col.mean}</strong></div><div class="col-stat-row"><span>Std</span><strong>${col.std}</strong></div></div>`;
+      else if (col.top_values) detail = `<div class="col-stat-rows">${col.top_values.map(v=>`<div class="col-stat-row"><span>${v.value}</span><strong>${v.count}</strong></div>`).join('')}</div>`;
+      return `<div class="col-stat-card"><div class="col-stat-name" title="${col.name}">${col.name}</div><span class="col-stat-type ${typeClass}">${typeName}</span><div class="col-stat-bar"><div class="col-stat-bar-fill" style="width:${100-col.missing_pct}%"></div></div><div class="col-stat-rows"><div class="col-stat-row"><span>Missing</span><strong>${col.missing} (${col.missing_pct}%)</strong></div><div class="col-stat-row"><span>Unique</span><strong>${col.unique}</strong></div></div>${detail}</div>`;
+    }).join('');
+    STATE.allRows = d.preview;
+    document.getElementById('preview-rows-badge').textContent = d.rows.toLocaleString() + ' rows (showing ' + d.preview.length + ')';
+    buildPreviewTable(d.preview, d.columns);
+  } catch(e) { showToast('Failed to load preview', 'error'); }
+}
+function buildPreviewTable(rows, cols) {
+  document.getElementById('preview-thead').innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  document.getElementById('preview-tbody').innerHTML = rows.map(row =>
+    '<tr>' + cols.map(c => `<td title="${row[c]}">${row[c]!==null&&row[c]!==undefined?row[c]:'<span style="color:#d1d5db">null</span>'}</td>`).join('') + '</tr>'
+  ).join('');
+}
+function filterTable() {
+  const q = document.getElementById('table-search').value.toLowerCase();
+  const filtered = STATE.allRows.filter(row => Object.values(row).some(v => String(v).toLowerCase().includes(q)));
+  buildPreviewTable(filtered, STATE.allCols);
+}
+
+// ── CHART BUILDER ─────────────────────────────────────────────
+async function loadValues() {
+  const col = document.getElementById('colSelect').value;
+  if (!col) return;
+  const r = await fetch('/values', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({column:col}) });
+  const d = await r.json();
+  const fv = document.getElementById('filterVal');
+  fv.innerHTML = '<option value="ALL">All values</option>' + d.values.map(v => `<option value="${v}">${v}</option>`).join('');
+}
+async function generateChart() {
+  const col = document.getElementById('colSelect').value;
+  const val = document.getElementById('filterVal').value;
+  const type = document.getElementById('chartTypeSelect').value;
+  if (!col || col.startsWith('Select')) { showToast('Select a column first', 'error'); return; }
+  const r = await fetch('/analyze', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({column:col, value:val, chart_type:type}) });
+  const d = await r.json();
+  if (d.error) { showToast(d.error, 'error'); return; }
+  STATE.currentLabels = d.labels; STATE.currentValues = d.values; STATE.currentColumn = d.column;
+  document.getElementById('mainChartTitle').textContent = 'Distribution — ' + col;
+  renderMainChart(type, d.labels, d.values);
+  fetchStats();
+}
+function renderMainChart(type, labels, values) {
+  const wrap = document.getElementById('mainChartWrap');
+  wrap.innerHTML = '<canvas id="mainChart"></canvas>';
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  if (STATE.mainChart) STATE.mainChart.destroy();
+  const isPie = type === 'pie' || type === 'doughnut';
+  const bg = isPie ? labels.map((_,i) => COLORS[i%COLORS.length]) : COLORS[0]+'22';
+  const bc = isPie ? labels.map((_,i) => COLORS[i%COLORS.length]) : COLORS[0];
+  STATE.mainChart = new Chart(ctx, { type, data:{labels, datasets:[{label:STATE.currentColumn,data:values,backgroundColor:bg,borderColor:bc,borderWidth:isPie?0:2,borderRadius:type==='bar'?5:0,fill:type==='line',tension:0.4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:isPie,position:'right',labels:{font:{family:'Inter',size:12},padding:14,boxWidth:9}},tooltip:{backgroundColor:'#161923',titleFont:{family:'Inter',size:13},bodyFont:{family:'Inter',size:12},padding:10,cornerRadius:8}},
+    scales:isPie?{}:{x:{grid:{color:'#f3f4f6'},ticks:{font:{family:'Inter',size:11},color:'#9ca3af'}},y:{grid:{color:'#f3f4f6'},ticks:{font:{family:'Inter',size:11},color:'#9ca3af'},beginAtZero:true}}}});
+  document.querySelectorAll('.chart-type-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase().startsWith(type.substring(0,3))));
+}
+function switchChartType(type, btn) {
+  if (!STATE.currentLabels.length) { showToast('Generate a chart first', 'error'); return; }
+  document.querySelectorAll('.chart-type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMainChart(type, STATE.currentLabels, STATE.currentValues);
+}
+async function fetchStats() {
+  const r = await fetch('/stats', { method:'POST' }); const d = await r.json();
+  if (d.error || !Object.keys(d.numeric_summary||{}).length) return;
+  document.getElementById('summaryCard').style.display = 'block';
+  document.getElementById('statsContent').innerHTML = '<div style="display:grid;gap:8px">' +
+    Object.entries(d.numeric_summary).map(([col,s]) => `<div style="padding:10px;background:var(--surface);border-radius:7px"><div style="font-weight:500;margin-bottom:4px;font-size:13px">${col}</div><div style="display:flex;gap:16px;font-size:12px;color:var(--muted)"><span>Min:<strong style="color:var(--text)">${s.min}</strong></span><span>Max:<strong style="color:var(--text)">${s.max}</strong></span><span>Mean:<strong style="color:var(--text)">${s.mean}</strong></span><span>Std:<strong style="color:var(--text)">${s.std}</strong></span></div></div>`).join('') + '</div>';
+}
+async function generateScatter() {
+  const x = document.getElementById('scatterX').value, y = document.getElementById('scatterY').value;
+  const r = await fetch('/scatter', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({x,y}) });
+  const d = await r.json();
+  if (d.error) { showToast(d.error, 'error'); return; }
+  const ctx = document.getElementById('scatterChart').getContext('2d');
+  if (STATE.scatterChart) STATE.scatterChart.destroy();
+  STATE.scatterChart = new Chart(ctx, {type:'scatter',data:{datasets:[{label:`${x} vs ${y}`,data:d.x.map((xi,i)=>({x:xi,y:d.y[i]})),backgroundColor:'#3b82f633',borderColor:'#3b82f6',pointRadius:4,borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#161923'}},scales:{x:{title:{display:true,text:x,font:{family:'Inter'}},grid:{color:'#f3f4f6'},ticks:{font:{family:'Inter',size:11}}},y:{title:{display:true,text:y,font:{family:'Inter'}},grid:{color:'#f3f4f6'},ticks:{font:{family:'Inter',size:11}}}}}});
+}
+function exportChart() {
+  if (!STATE.mainChart) { showToast('No chart to export', 'error'); return; }
+  const link = document.createElement('a'); link.download = 'chart.png';
+  link.href = document.getElementById('mainChart').toDataURL('image/png', 1.0); link.click();
+  showToast('Chart exported as PNG', 'success');
+}
+
+// ── AI INSIGHTS ───────────────────────────────────────────────
+async function runAI() {
+  const q = document.getElementById('aiQueryInput').value.trim();
+  if (!q) { showToast('Enter a question first', 'error'); return; }
+  const btn = document.getElementById('aiBtn'), txt = document.getElementById('aiBtnText');
+  btn.disabled = true; txt.innerHTML = '<span class="spinner"></span>';
+  document.getElementById('aiInsightBox').style.display = 'none';
+  try {
+    const r = await fetch('/ai', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({query:q}) });
+    const d = await r.json();
+    if (d.error) { showToast(d.error, 'error'); return; }
+    STATE.currentLabels = d.labels; STATE.currentValues = d.values; STATE.currentColumn = d.column;
+    document.getElementById('aiResultGrid').style.display = 'grid';
+    document.getElementById('aiChartTitle').textContent = 'AI Analysis — ' + d.column;
+    const wrap = document.getElementById('aiChartWrap');
+    wrap.innerHTML = '<canvas id="aiChart"></canvas>';
+    const ctx = document.getElementById('aiChart').getContext('2d');
+    if (STATE.aiChart) STATE.aiChart.destroy();
+    const isPie = d.chart === 'pie' || d.chart === 'doughnut';
+    STATE.aiChart = new Chart(ctx, {type:d.chart,data:{labels:d.labels,datasets:[{label:d.column,data:d.values,backgroundColor:isPie?d.labels.map((_,i)=>COLORS[i%COLORS.length]):COLORS[1]+'22',borderColor:isPie?d.labels.map((_,i)=>COLORS[i%COLORS.length]):COLORS[1],borderWidth:isPie?0:2,borderRadius:d.chart==='bar'?5:0,fill:d.chart==='line',tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:isPie,position:'right'},tooltip:{backgroundColor:'#161923'}},scales:isPie?{}:{x:{grid:{color:'#f3f4f6'},ticks:{font:{family:'Inter',size:11}}},y:{grid:{color:'#f3f4f6'},ticks:{font:{family:'Inter',size:11}},beginAtZero:true}}}});
+    document.getElementById('aiInsightText').textContent = d.insight;
+    document.getElementById('aiInsightBox').style.display = 'block';
+    showToast('AI analysis complete', 'success'); loadAIHistory();
+  } catch(e) { showToast('AI query failed', 'error'); }
+  finally { btn.disabled = false; txt.textContent = 'Analyse'; }
+}
+async function loadAIHistory() {
+  const r = await fetch('/api/ai/history'); const d = await r.json();
+  const el = document.getElementById('ai-history-list');
+  if (!d.history.length) { el.innerHTML = '<div class="empty-state">No queries yet</div>'; return; }
+  el.innerHTML = d.history.map(h => `<div style="display:flex;align-items:center;gap:10px;padding:11px;border-radius:8px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px"><div style="width:28px;height:28px;background:linear-gradient(135deg,var(--purple),var(--accent));border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><div style="flex:1"><div style="font-size:13px;font-weight:500">${h.query}</div><div style="font-size:11px;color:var(--muted)">${h.column} · ${h.chart} chart · ${h.created}</div></div><button class="btn btn-secondary btn-sm" onclick="document.getElementById('aiQueryInput').value=this.dataset.q;runAI()" data-q="${h.query.replace(/"/g,'&quot;')}">Re-run</button></div>`).join('');
+}
+
+// ── FORECASTING ───────────────────────────────────────────────
+function setPeriod(p, btn) { STATE.forecastPeriod = p; document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function setModel(m, card) { STATE.forecastModel = m; document.querySelectorAll('.model-card').forEach(c => c.classList.remove('active')); card.classList.add('active'); }
+async function runForecast() {
+  const col = document.getElementById('forecastCol').value;
+  if (!col || col.startsWith('Select')) { showToast('Select a numeric column', 'error'); return; }
+  showToast('Running forecast...', 'info');
+  try {
+    const r = await fetch('/api/forecast', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({column:col,period:STATE.forecastPeriod,model:STATE.forecastModel}) });
+    const d = await r.json();
+    if (d.error) { showToast(d.error, 'error'); return; }
+    const fsr = document.getElementById('forecast-stats-row'); fsr.style.display = 'grid';
+    document.getElementById('fc-mean').textContent = d.stats.mean;
+    document.getElementById('fc-std').textContent = d.stats.std;
+    document.getElementById('fc-avg').textContent = d.stats.forecast_avg;
+    document.getElementById('fc-dir').innerHTML = `<span class="tag ${d.stats.trend_direction==='up'?'tag-up':'tag-down'}">${d.stats.trend_direction==='up'?'↑ Upward':'↓ Downward'}</span>`;
+    document.getElementById('forecast-chart-card').style.display = 'block';
+    document.getElementById('forecastChartTitle').textContent = `Forecast — ${col} (${d.model}, ${d.period} periods)`;
+    const allLabels = [...d.historical_labels, ...d.forecast_labels];
+    const histData = [...d.historical_values, ...Array(d.period).fill(null)];
+    const foreData = [...Array(d.historical_values.length).fill(null), ...d.forecast_values];
+    const ciU = [...Array(d.historical_values.length).fill(null), ...d.ci_upper];
+    const ciL = [...Array(d.historical_values.length).fill(null), ...d.ci_lower];
+    const ctx = document.getElementById('forecastChart').getContext('2d');
+    if (STATE.forecastChart) STATE.forecastChart.destroy();
+    STATE.forecastChart = new Chart(ctx, {type:'line',data:{labels:allLabels,datasets:[
+      {label:'Historical',data:histData,borderColor:'#3b82f6',backgroundColor:'#3b82f610',fill:true,tension:0.3,pointRadius:2,borderWidth:2},
+      {label:'Forecast',data:foreData,borderColor:'#8b5cf6',backgroundColor:'#8b5cf615',fill:true,tension:0.3,pointRadius:3,borderDash:[5,3],borderWidth:2},
+      {label:'CI Upper',data:ciU,borderColor:'rgba(139,92,246,0.2)',fill:false,pointRadius:0,borderWidth:1},
+      {label:'CI Lower',data:ciL,borderColor:'rgba(139,92,246,0.2)',backgroundColor:'rgba(139,92,246,0.05)',fill:false,pointRadius:0,borderWidth:1}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{family:'Inter',size:12},boxWidth:10}},tooltip:{backgroundColor:'#161923'}},scales:{x:{grid:{color:'#f3f4f6'},ticks:{font:{family:'Inter',size:10},maxTicksLimit:20}},y:{grid:{color:'#f3f4f6'},ticks:{font:{family:'Inter',size:11}}}}}});
+    showToast('Forecast complete', 'success');
+  } catch(e) { showToast('Forecast failed', 'error'); }
+}
+
+// ── ETL BUILDER ───────────────────────────────────────────────
+const ETL_STEP_TYPES = [
+  {type:'remove_nulls',name:'Remove Nulls',desc:'Drop or fill missing values',color:'#fee2e2',stroke:'#ef4444'},
+  {type:'drop_duplicates',name:'Drop Duplicates',desc:'Remove duplicate rows',color:'#fef3c7',stroke:'#f59e0b'},
+  {type:'rename_column',name:'Rename Column',desc:'Rename a column',color:'#dbeafe',stroke:'#3b82f6'},
+  {type:'change_dtype',name:'Change Type',desc:'Convert data type',color:'#d1fae5',stroke:'#10b981'},
+  {type:'drop_column',name:'Drop Column',desc:'Remove a column',color:'#fce7f3',stroke:'#ec4899'},
+  {type:'filter_rows',name:'Filter Rows',desc:'Keep rows matching condition',color:'#f3f0ff',stroke:'#8b5cf6'},
+  {type:'trim_strings',name:'Trim Strings',desc:'Remove whitespace',color:'#e0f2fe',stroke:'#0891b2'},
+  {type:'create_column',name:'Create Column',desc:'Compute a new column',color:'#f0fdf4',stroke:'#16a34a'}
+];
+let selectedStepType = null;
+function openAddStepModal() {
+  selectedStepType = null;
+  document.getElementById('stepTypePicker').innerHTML = ETL_STEP_TYPES.map(s =>
+    `<div class="step-type-opt" onclick="selectStepType('${s.type}',this)"><div style="width:24px;height:24px;border-radius:5px;background:${s.color};display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="11" height="11" fill="none" stroke="${s.stroke}" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div>${s.name}</div><div style="font-size:10px;color:var(--muted);font-weight:400">${s.desc}</div></div></div>`
+  ).join('');
+  document.getElementById('step-config-area').innerHTML = '';
+  document.getElementById('addStepModal').classList.add('show');
+}
+function selectStepType(type, el) {
+  selectedStepType = type;
+  document.querySelectorAll('.step-type-opt').forEach(o => { o.style.borderColor=''; o.style.background='var(--surface)'; });
+  el.style.borderColor = 'var(--accent)'; el.style.background = 'var(--accent-l)';
+  renderStepConfig(type);
+}
+function renderStepConfig(type) {
+  const cols = STATE.allCols;
+  const colOpts = cols.map(c => `<option value="${c}">${c}</option>`).join('');
+  let html = '<div style="margin-top:10px">';
+  if (type === 'remove_nulls') html += `<div class="form-group"><label>Column (empty=all)</label><select class="form-control" id="cfg-col"><option value="">All columns</option>${colOpts}</select></div><div class="form-group"><label>Strategy</label><select class="form-control" id="cfg-strategy"><option value="drop">Drop rows</option><option value="mean">Fill mean</option><option value="median">Fill median</option><option value="mode">Fill mode</option><option value="zero">Fill 0</option></select></div>`;
+  else if (type === 'rename_column') html += `<div class="form-group"><label>Column to rename</label><select class="form-control" id="cfg-old-name">${colOpts}</select></div><div class="form-group"><label>New name</label><input class="form-control" id="cfg-new-name" placeholder="new_column_name"></div>`;
+  else if (type === 'change_dtype') html += `<div class="form-group"><label>Column</label><select class="form-control" id="cfg-col">${colOpts}</select></div><div class="form-group"><label>Target Type</label><select class="form-control" id="cfg-dtype"><option value="int">Integer</option><option value="float">Float</option><option value="str">String</option><option value="datetime">Datetime</option></select></div>`;
+  else if (type === 'drop_column') html += `<div class="form-group"><label>Column to drop</label><select class="form-control" id="cfg-col">${colOpts}</select></div>`;
+  else if (type === 'filter_rows') html += `<div class="form-group"><label>Column</label><select class="form-control" id="cfg-col">${colOpts}</select></div><div class="form-group"><label>Operator</label><select class="form-control" id="cfg-op"><option value="==">equals (==)</option><option value="!=">not equals (!=)</option><option value=">">greater than</option><option value="<">less than</option><option value="contains">contains</option></select></div><div class="form-group"><label>Value</label><input class="form-control" id="cfg-value" placeholder="value"></div>`;
+  else if (type === 'trim_strings') html += `<div class="form-group"><label>Column (empty=all text cols)</label><select class="form-control" id="cfg-col"><option value="">All string columns</option>${colOpts}</select></div>`;
+  else if (type === 'create_column') html += `<div class="form-group"><label>New Column Name</label><input class="form-control" id="cfg-name" placeholder="new_col"></div><div class="form-group"><label>Expression (use column names)</label><input class="form-control" id="cfg-expr" placeholder="e.g. col1 * col2 or col1 + 100"></div>`;
+  else if (type === 'drop_duplicates') html += `<div style="padding:12px;background:var(--surface);border-radius:8px;font-size:13px;color:var(--muted)">Removes all completely duplicate rows from the dataset.</div>`;
+  html += '</div>';
+  document.getElementById('step-config-area').innerHTML = html;
+}
+function addETLStep() {
+  if (!selectedStepType) { showToast('Select a step type', 'error'); return; }
+  const step = { type: selectedStepType };
+  const get = id => { const el = document.getElementById(id); return el ? el.value : null; };
+  if (selectedStepType === 'remove_nulls') { step.column = get('cfg-col')||null; step.strategy = get('cfg-strategy'); }
+  else if (selectedStepType === 'rename_column') { step.old_name = get('cfg-old-name'); step.new_name = get('cfg-new-name'); }
+  else if (selectedStepType === 'change_dtype') { step.column = get('cfg-col'); step.dtype = get('cfg-dtype'); }
+  else if (selectedStepType === 'drop_column') { step.column = get('cfg-col'); }
+  else if (selectedStepType === 'filter_rows') { step.column = get('cfg-col'); step.operator = get('cfg-op'); step.value = get('cfg-value'); }
+  else if (selectedStepType === 'trim_strings') { step.column = get('cfg-col')||null; }
+  else if (selectedStepType === 'create_column') { step.name = get('cfg-name'); step.expression = get('cfg-expr'); }
+  STATE.etlSteps.push(step);
+  renderETLSteps(); closeModal('addStepModal'); showToast('Step added', 'success');
+}
+function renderETLSteps() {
+  const el = document.getElementById('etl-steps-list');
+  document.getElementById('etl-step-count').textContent = STATE.etlSteps.length + ' steps';
+  if (!STATE.etlSteps.length) { el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No steps yet — click Add Step</div>'; return; }
+  el.innerHTML = STATE.etlSteps.map((step, i) => {
+    const info = ETL_STEP_TYPES.find(s => s.type === step.type) || {name:step.type,color:'#f3f4f6',stroke:'#6b7280'};
+    let desc = step.column || '';
+    if (step.strategy) desc += ' → ' + step.strategy;
+    if (step.new_name) desc += ' → ' + step.new_name;
+    if (step.dtype) desc += ' → ' + step.dtype;
+    if (step.operator) desc += ' ' + step.operator + ' ' + (step.value||'');
+    return `<div class="etl-step"><div class="step-icon" style="background:${info.color}"><svg width="13" height="13" fill="none" stroke="${info.stroke}" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-info"><div class="step-name">${i+1}. ${info.name}</div><div class="step-desc">${desc||'All columns'}</div></div><button class="step-remove" onclick="removeETLStep(${i})"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>`;
+  }).join('');
+}
+function removeETLStep(i) { STATE.etlSteps.splice(i, 1); renderETLSteps(); }
+async function previewETL() {
+  if (!STATE.etlSteps.length) { showToast('Add at least one step', 'error'); return; }
+  const r = await fetch('/api/etl/apply', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({steps:STATE.etlSteps}) });
+  const d = await r.json();
+  if (d.error) { showToast(d.error, 'error'); return; }
+  document.getElementById('etl-no-preview').style.display = 'none';
+  document.getElementById('etl-preview-meta').textContent = d.rows + ' rows · ' + d.cols + ' cols';
+  document.getElementById('etl-preview-head').innerHTML = '<tr>' + d.columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  document.getElementById('etl-preview-body').innerHTML = d.preview.map(row =>
+    '<tr>' + d.columns.map(c => `<td>${row[c]!==null&&row[c]!==undefined?row[c]:'<span style="color:#d1d5db">null</span>'}</td>`).join('') + '</tr>'
+  ).join('');
+  document.getElementById('etl-log').textContent = d.log.map(l => '$ ' + l).join('\n');
+  showToast('Preview generated', 'success');
+}
+async function saveETL() {
+  if (!STATE.etlSteps.length) { showToast('Add at least one step', 'error'); return; }
+  const r = await fetch('/api/etl/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({steps:STATE.etlSteps}) });
+  const d = await r.json();
+  if (d.error) { showToast(d.error, 'error'); return; }
+  STATE.activeDataset = d.id;
+  showToast('Saved as new dataset: ' + d.name, 'success');
+  loadDatasetList();
+}
+
+// ── DATA MODELING ─────────────────────────────────────────────
+function buildModelingView() {
+  if (!STATE.activeDataset || !STATE.allCols.length) return;
+  const canvas = document.getElementById('modeling-canvas');
+  document.getElementById('modeling-placeholder').style.display = 'none';
+  canvas.querySelectorAll('.model-table').forEach(t => t.remove());
+  const table = document.createElement('div');
+  table.className = 'model-table'; table.style.top = '40px'; table.style.left = '40px';
+  table.innerHTML = `<div class="model-table-header">Dataset Schema</div>` +
+    STATE.allCols.slice(0, 14).map((c, i) => `<div class="model-table-col">${i===0?'<span class="pk-badge">PK</span>':'<svg width="11" height="11" fill="none" stroke="#9ca3af" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>'}<span style="flex:1">${c}</span><span class="col-dtype">${(STATE.dtypes[c]||'').substring(0,6)}</span></div>`).join('');
+  canvas.appendChild(table);
+  let ox, oy;
+  table.addEventListener('mousedown', e => {
+    if (e.target.closest('.model-table-col')) return;
+    ox = e.clientX - table.offsetLeft; oy = e.clientY - table.offsetTop;
+    const mv = ev => { table.style.left = (ev.clientX-ox)+'px'; table.style.top = (ev.clientY-oy)+'px'; };
+    const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD BUILDER — FULLY FIXED
+// • HTML5 drag-and-drop from library → canvas
+// • Free-position drag within canvas
+// • Real chart rendering in every widget
+// • Working save/load
+// ═══════════════════════════════════════════════════════════════
+let widgetCounter = 0;
+
+function initBuilderCanvas() {
+  const canvas = document.getElementById('builder-canvas');
+  // Drag-over from library
+  canvas.addEventListener('dragover', e => { e.preventDefault(); canvas.classList.add('drag-over'); });
+  canvas.addEventListener('dragleave', () => canvas.classList.remove('drag-over'));
+  canvas.addEventListener('drop', e => {
+    e.preventDefault(); canvas.classList.remove('drag-over');
+    const type = e.dataTransfer.getData('widget-type');
+    if (!type) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left - 100;
+    const y = e.clientY - rect.top - 50;
+    addWidget(type, Math.max(0,x), Math.max(0,y));
+  });
+}
+
+// Make library items draggable
+document.querySelectorAll('.widget-lib-item').forEach(item => {
+  item.setAttribute('draggable', 'true');
+  item.addEventListener('dragstart', e => {
+    e.dataTransfer.setData('widget-type', item.dataset.type);
+    e.dataTransfer.effectAllowed = 'copy';
+  });
+});
+
+async function addWidget(type, x = 20 + widgetCounter*10, y = 20 + widgetCounter*10) {
+  const canvas = document.getElementById('builder-canvas');
+  document.getElementById('canvas-placeholder').style.display = 'none';
+  widgetCounter++;
+  const id = 'w' + widgetCounter;
+  const titles = {kpi:'KPI Card', bar:'Bar Chart', line:'Line Chart', pie:'Pie Chart', table:'Data Table', ai:'AI Widget'};
+  const defaultCols = {kpi: STATE.numericCols[0]||STATE.allCols[0], bar: STATE.allCols[0], line: STATE.numericCols[0]||STATE.allCols[0], pie: STATE.allCols[0], table: null, ai: STATE.allCols[0]};
+  const col = defaultCols[type] || STATE.allCols[0] || '';
+  const wData = { id, type, title: titles[type], column: col, aggregation: 'sum', x, y, w: type==='kpi'?200:type==='table'?460:300, h: type==='kpi'?130:type==='table'?220:200 };
+  STATE.canvasWidgets[id] = wData;
+
+  const el = document.createElement('div');
+  el.className = 'canvas-widget'; el.id = id;
+  el.style.cssText = `left:${x}px;top:${y}px;width:${wData.w}px;height:${wData.h}px`;
+  el.innerHTML = `
+    <div class="canvas-widget-title">
+      <span class="widget-title-text">${titles[type]}</span>
+      <div class="widget-actions">
+        <button class="widget-action-btn" title="Edit" onclick="selectWidget('${id}')">✎</button>
+        <button class="widget-action-btn del" title="Delete" onclick="removeWidget('${id}')">✕</button>
+      </div>
+    </div>
+    <div class="widget-body" id="wb-${id}" style="flex:1;min-height:0;position:relative"></div>
+    <svg class="resize-handle" viewBox="0 0 12 12" fill="#9ca3af"><path d="M10 2L2 10M6 2L2 6M10 6L6 10" stroke="#9ca3af" stroke-width="1.5"/></svg>`;
+  canvas.appendChild(el);
+
+  // Drag to reposition
+  el.addEventListener('mousedown', e => {
+    if (e.target.closest('.widget-action-btn') || e.target.closest('.resize-handle') || e.target.tagName==='CANVAS' || e.target.tagName==='SELECT' || e.target.tagName==='BUTTON') return;
+    e.preventDefault();
+    const startX = e.clientX - el.offsetLeft, startY = e.clientY - el.offsetTop;
+    const mv = ev => { el.style.left=(ev.clientX-startX)+'px'; el.style.top=(ev.clientY-startY)+'px'; STATE.canvasWidgets[id].x=ev.clientX-startX; STATE.canvasWidgets[id].y=ev.clientY-startY; };
+    const up = () => { document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up); };
+    document.addEventListener('mousemove',mv); document.addEventListener('mouseup',up);
+  });
+
+  // Resize handle
+  const rh = el.querySelector('.resize-handle');
+  rh.addEventListener('mousedown', e => {
+    e.preventDefault(); e.stopPropagation();
+    const startX=e.clientX, startY=e.clientY, startW=el.offsetWidth, startH=el.offsetHeight;
+    const mv = ev => {
+      const nw=Math.max(180,startW+(ev.clientX-startX)), nh=Math.max(110,startH+(ev.clientY-startY));
+      el.style.width=nw+'px'; el.style.height=nh+'px';
+      STATE.canvasWidgets[id].w=nw; STATE.canvasWidgets[id].h=nh;
+      // Re-render chart on resize
+      if (STATE.widgetCharts[id]) { STATE.widgetCharts[id].resize(); }
+    };
+    const up = () => { document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up); };
+    document.addEventListener('mousemove',mv); document.addEventListener('mouseup',up);
+  });
+
+  selectWidget(id);
+  await renderWidget(id);
+}
+
+async function renderWidget(id) {
+  const w = STATE.canvasWidgets[id];
+  if (!w) return;
+  const body = document.getElementById('wb-' + id);
+  if (!body) return;
+
+  if (!STATE.activeDataset) {
+    body.innerHTML = '<div style="font-size:11px;color:var(--muted);text-align:center;padding:20px">Load a dataset to populate this widget</div>';
+    return;
+  }
+
+  if (w.type === 'kpi') {
+    body.innerHTML = '<div style="display:flex;flex-direction:column;justify-content:center;height:100%"><div class="kpi-widget-val" id="kv-'+id+'">...</div><div class="kpi-widget-label">'+w.aggregation+'</div><div class="kpi-widget-col">'+w.column+'</div></div>';
+    try {
+      const r = await fetch('/api/widget/data', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:'kpi',column:w.column,aggregation:w.aggregation}) });
+      const d = await r.json();
+      const valEl = document.getElementById('kv-'+id);
+      if (valEl && d.value !== undefined) {
+        const val = d.value >= 1000000 ? (d.value/1000000).toFixed(1)+'M' : d.value >= 1000 ? (d.value/1000).toFixed(1)+'K' : String(d.value);
+        valEl.textContent = val;
+      }
+    } catch(e) {}
+
+  } else if (w.type === 'table') {
+    body.innerHTML = '<div style="overflow:auto;height:100%;font-size:11px"><table class="data-table" id="wtbl-'+id+'"><thead></thead><tbody></tbody></table></div>';
+    try {
+      const r = await fetch('/api/dataset/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:STATE.activeDataset}) });
+      const d = await r.json();
+      const tbl = document.getElementById('wtbl-'+id);
+      if (tbl) {
+        tbl.querySelector('thead').innerHTML = '<tr>'+d.columns.slice(0,6).map(c=>`<th>${c}</th>`).join('')+'</tr>';
+        tbl.querySelector('tbody').innerHTML = d.preview.slice(0,8).map(row=>'<tr>'+d.columns.slice(0,6).map(c=>`<td>${row[c]!==null&&row[c]!==undefined?row[c]:''}</td>`).join('')+'</tr>').join('');
+      }
+    } catch(e) {}
+
+  } else {
+    // Chart widget: bar, line, pie, ai
+    const canvasId = 'wc-' + id;
+    body.innerHTML = `<canvas id="${canvasId}" style="width:100%;height:100%"></canvas>`;
+    try {
+      const r = await fetch('/api/widget/data', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:w.type,column:w.column,aggregation:w.aggregation}) });
+      const d = await r.json();
+      if (d.error || !d.labels) return;
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      if (STATE.widgetCharts[id]) STATE.widgetCharts[id].destroy();
+      const chartType = w.type === 'ai' ? 'bar' : w.type;
+      const isPie = chartType === 'pie' || chartType === 'doughnut';
+      STATE.widgetCharts[id] = new Chart(ctx, {
+        type: chartType,
+        data: {labels:d.labels, datasets:[{label:d.column,data:d.values,backgroundColor:isPie?d.labels.map((_,i)=>COLORS[i%COLORS.length]):COLORS[0]+'33',borderColor:isPie?d.labels.map((_,i)=>COLORS[i%COLORS.length]):COLORS[0],borderWidth:isPie?0:1.5,borderRadius:chartType==='bar'?4:0,fill:chartType==='line',tension:0.4}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:isPie,position:'bottom',labels:{font:{size:10},boxWidth:8,padding:8}},tooltip:{backgroundColor:'#161923',titleFont:{size:11},bodyFont:{size:11},padding:8}},scales:isPie?{}:{x:{grid:{display:false},ticks:{font:{size:10},color:'#9ca3af',maxTicksLimit:8}},y:{grid:{color:'#f3f4f6'},ticks:{font:{size:10},color:'#9ca3af'},beginAtZero:true}}}
+      });
+    } catch(e) {}
+  }
+}
+
+function selectWidget(id) {
+  STATE.selectedWidgetId = id;
+  document.querySelectorAll('.canvas-widget').forEach(w => w.classList.remove('selected'));
+  document.getElementById(id)?.classList.add('selected');
+  const w = STATE.canvasWidgets[id];
+  if (!w) return;
+  const colOpts = STATE.allCols.map(c => `<option value="${c}" ${c===w.column?'selected':''}>${c}</option>`).join('');
+  const numColOpts = STATE.numericCols.map(c => `<option value="${c}" ${c===w.column?'selected':''}>${c}</option>`).join('');
+  document.getElementById('properties-panel').innerHTML = `
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:12px">Widget: ${w.type.toUpperCase()}</div>
+    <div class="form-group"><label>Title</label><input class="form-control" id="prop-title" value="${w.title}" oninput="updateWidgetTitle('${id}',this.value)"></div>
+    ${w.type !== 'table' ? `<div class="form-group"><label>Column</label><select class="form-control" id="prop-col" onchange="updateWidgetCol('${id}',this.value)">${w.type==='kpi'?numColOpts:colOpts}</select></div>` : ''}
+    ${w.type === 'kpi' ? `<div class="form-group"><label>Aggregation</label><select class="form-control" id="prop-agg" onchange="updateWidgetAgg('${id}',this.value)"><option value="sum" ${w.aggregation==='sum'?'selected':''}>Sum</option><option value="average" ${w.aggregation==='average'?'selected':''}>Average</option><option value="count" ${w.aggregation==='count'?'selected':''}>Count</option><option value="max" ${w.aggregation==='max'?'selected':''}>Max</option><option value="min" ${w.aggregation==='min'?'selected':''}>Min</option></select></div>` : ''}
+    <button class="btn btn-primary" style="width:100%;margin-top:6px" onclick="renderWidget('${id}')">↻ Refresh Widget</button>
+    <button class="btn btn-secondary" style="width:100%;margin-top:6px" onclick="removeWidget('${id}')">Delete Widget</button>`;
+}
+
+function updateWidgetTitle(id, val) {
+  STATE.canvasWidgets[id].title = val;
+  const el = document.querySelector('#'+id+' .widget-title-text');
+  if (el) el.textContent = val;
+}
+function updateWidgetCol(id, val) { STATE.canvasWidgets[id].column = val; }
+function updateWidgetAgg(id, val) { STATE.canvasWidgets[id].aggregation = val; }
+
+function removeWidget(id) {
+  if (STATE.widgetCharts[id]) { STATE.widgetCharts[id].destroy(); delete STATE.widgetCharts[id]; }
+  document.getElementById(id)?.remove();
+  delete STATE.canvasWidgets[id];
+  if (!Object.keys(STATE.canvasWidgets).length) document.getElementById('canvas-placeholder').style.display = 'flex';
+  if (STATE.selectedWidgetId === id) {
+    STATE.selectedWidgetId = null;
+    document.getElementById('properties-panel').innerHTML = '<div style="font-size:12.5px;color:var(--muted);text-align:center;margin-top:30px">Select a widget to edit properties</div>';
+  }
+}
+
+async function saveDashboard() {
+  const name = document.getElementById('dashboard-name-input').value || 'My Dashboard';
+  const widgets = Object.values(STATE.canvasWidgets).map(w => ({id:w.id,type:w.type,title:w.title,column:w.column,aggregation:w.aggregation,x:w.x,y:w.y,w:w.w,h:w.h}));
+  const r = await fetch('/api/dashboard/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, widgets}) });
+  const d = await r.json();
+  if (d.success) showToast('Dashboard "' + name + '" saved ✓', 'success');
+}
+
+async function loadDashboards() {
+  const r = await fetch('/api/dashboards'); const d = await r.json();
+  if (!d.dashboards.length) { showToast('No saved dashboards yet', 'info'); return; }
+  // Show picker
+  const names = d.dashboards.map((db,i) => `<button class="btn btn-secondary" style="width:100%;margin-bottom:6px;justify-content:flex-start" onclick="loadDashboard('${db.id}')">${db.name} <span style="margin-left:auto;font-size:11px;color:var(--muted)">${db.created||''}</span></button>`).join('');
+  document.getElementById('properties-panel').innerHTML = `<div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:12px">Load Dashboard</div>${names}`;
+}
+
+async function loadDashboard(id) {
+  const r = await fetch('/api/dashboard/load', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  const d = await r.json();
+  if (d.error) { showToast(d.error,'error'); return; }
+  // Clear canvas
+  Object.keys(STATE.canvasWidgets).forEach(wid => removeWidget(wid));
+  STATE.canvasWidgets = {}; STATE.widgetCharts = {};
+  document.getElementById('dashboard-name-input').value = d.name;
+  document.getElementById('canvas-placeholder').style.display = 'none';
+  // Re-create all widgets
+  for (const w of (d.widgets||[])) {
+    await addWidget(w.type, w.x||20, w.y||20);
+    // Find the newly created widget (last added)
+    const newId = 'w' + widgetCounter;
+    if (STATE.canvasWidgets[newId]) {
+      STATE.canvasWidgets[newId].title = w.title;
+      STATE.canvasWidgets[newId].column = w.column;
+      STATE.canvasWidgets[newId].aggregation = w.aggregation;
+      const el = document.getElementById(newId);
+      if (el) { el.style.width=w.w+'px'; el.style.height=w.h+'px'; }
+      const titleEl = document.querySelector('#'+newId+' .widget-title-text');
+      if (titleEl) titleEl.textContent = w.title;
+      await renderWidget(newId);
+    }
+  }
+  showToast('Dashboard "' + d.name + '" loaded', 'success');
+}
+
+// ── REPORTS & EXPORT — FULLY WORKING ──────────────────────────
+function openReportModal() { document.getElementById('reportModal').classList.add('show'); }
+
+async function generateReport() {
+  const name = document.getElementById('report-name-input').value || 'Report';
+  const type = document.getElementById('report-type-select').value;
+  const r = await fetch('/api/report/generate', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, type}) });
+  const d = await r.json();
+  closeModal('reportModal');
+  if (d.success) { showToast('Report "' + d.name + '" generated ✓', 'success'); loadReports(); loadHomeStats(); }
+}
+
+async function loadReports() {
+  const r = await fetch('/api/reports'); const d = await r.json();
+  const el = document.getElementById('reports-list');
+  if (!d.reports.length) { el.innerHTML = '<div class="empty-state">No reports yet — click "New Report" to generate one</div>'; return; }
+  el.innerHTML = d.reports.map(rep => `
+    <div class="report-item">
+      <div class="report-icon"><svg width="18" height="18" fill="none" stroke="#d97706" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div>
+      <div class="report-info"><div class="report-name">${rep.name}</div><div class="report-meta">${rep.type} · ${rep.created} · <span class="badge badge-green">${rep.status}</span></div></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-secondary btn-sm" onclick="downloadCSV()" title="Download dataset as CSV">CSV</button>
+        <button class="btn btn-secondary btn-sm" onclick="downloadExcel()" title="Download dataset as Excel">Excel</button>
+        <button class="btn btn-secondary btn-sm" onclick="printReport()" title="Print / Save as PDF">PDF</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteReport('${rep.id}')">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+async function deleteReport(id) {
+  await fetch('/api/report/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  showToast('Report deleted', 'success'); loadReports(); loadHomeStats();
+}
+
+// ── WORKING EXPORT FUNCTIONS ───────────────────────────────────
+function downloadCSV() {
+  if (!STATE.activeDataset) { showToast('Load a dataset first', 'error'); return; }
+  showToast('Downloading CSV...', 'info');
+  window.location.href = '/api/export/csv';
+}
+
+function downloadExcel() {
+  if (!STATE.activeDataset) { showToast('Load a dataset first', 'error'); return; }
+  showToast('Downloading Excel...', 'info');
+  window.location.href = '/api/export/excel';
+}
+
+function printReport() {
+  if (!STATE.activeDataset) { showToast('Load a dataset first', 'error'); return; }
+  showToast('Opening print dialog...', 'info');
+  setTimeout(() => window.print(), 400);
+}
+
+function quickExport(type) {
+  if (!STATE.activeDataset) { showToast('Load a dataset first to export', 'error'); return; }
+  if (type === 'pdf') { printReport(); }
+  else if (type === 'excel') { downloadExcel(); }
+  else if (type === 'ppt') { showToast('PowerPoint export: Open print dialog → Save as PDF → Import to PowerPoint', 'info'); setTimeout(()=>window.print(),600); }
+}
+
+// ── UTILS ─────────────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function showToast(msg, type = 'info') {
+  const toast = document.getElementById('toast'), icon = document.getElementById('toastIcon');
+  document.getElementById('toastMsg').textContent = msg;
+  const icons = {
+    success: '<svg width="15" height="15" fill="none" stroke="#34d399" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+    error: '<svg width="15" height="15" fill="none" stroke="#f87171" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    info: '<svg width="15" height="15" fill="none" stroke="#60a5fa" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+  };
+  icon.innerHTML = icons[type] || icons.info;
+  toast.className = 'toast show';
+  setTimeout(() => toast.className = 'toast', 3500);
+}
+
+// Initialise
+loadHomeStats();
+</script>
+</body>
+</html>

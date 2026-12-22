@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnalyserLite — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter",sans-serif;background:linear-gradient(135deg,#0b0d14 0%,#161923 60%,#0f172a 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+body::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(59,130,246,0.12) 0%,transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(139,92,246,0.10) 0%,transparent 55%);pointer-events:none}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.card{background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.09);border-radius:18px;padding:44px 40px;width:420px;max-width:95vw;backdrop-filter:blur(20px);box-shadow:0 24px 80px rgba(0,0,0,0.5);position:relative;z-index:1}
+.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:32px;justify-content:center}
+.logo-mark{width:40px;height:40px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:11px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:22px;height:22px}
+.logo-text{font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.5px}
+.logo-sub{font-size:11px;color:rgba(255,255,255,0.35);letter-spacing:0.6px;text-transform:uppercase;display:block;margin-top:1px}
+.heading{font-size:22px;font-weight:700;color:#fff;margin-bottom:5px;text-align:center}
+.subheading{font-size:14px;color:rgba(255,255,255,0.4);text-align:center;margin-bottom:28px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:7px}
+.form-control{width:100%;height:44px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:0 14px;font-size:14px;font-family:"Inter",sans-serif;color:#fff;outline:none;transition:all 0.2s}
+.form-control::placeholder{color:rgba(255,255,255,0.2)}
+.form-control:focus{border-color:rgba(59,130,246,0.6);background:rgba(59,130,246,0.07);box-shadow:0 0 0 3px rgba(59,130,246,0.15)}
+.btn-login{width:100%;height:46px;background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;border-radius:9px;font-size:15px;font-weight:600;font-family:"Inter",sans-serif;color:#fff;cursor:pointer;transition:all 0.2s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(59,130,246,0.4)}
+.btn-login:active{transform:translateY(0)}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,0.08)}
+.divider span{font-size:12px;color:rgba(255,255,255,0.25)}
+.btn-google{width:100%;height:44px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:9px;font-size:14px;font-weight:500;font-family:"Inter",sans-serif;color:rgba(255,255,255,0.7);cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-google:hover{background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.18)}
+.forgot{text-align:center;margin-top:18px}
+.forgot a{font-size:13px;color:rgba(59,130,246,0.75);text-decoration:none;transition:color 0.15s}
+.forgot a:hover{color:#3b82f6}
+.error-msg{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:11px 14px;font-size:13px;color:#fca5a5;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.demo-hint{margin-top:22px;padding:14px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.18);border-radius:10px}
+.demo-hint-title{font-size:11px;font-weight:600;color:rgba(59,130,246,0.8);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.demo-creds{display:flex;gap:10px;flex-wrap:wrap}
+.demo-cred{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:7px;padding:8px 12px;cursor:pointer;transition:all 0.15s;flex:1;min-width:110px}
+.demo-cred:hover{border-color:rgba(59,130,246,0.4);background:rgba(59,130,246,0.08)}
+.demo-cred-name{font-size:12px;font-weight:600;color:#fff}
+.demo-cred-info{font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+.feature{display:flex;align-items:center;gap:7px;font-size:12px;color:rgba(255,255,255,0.3)}
+.feature-dot{width:5px;height:5px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="card">
+  <div class="logo-row">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="12" width="4" height="10" rx="1" fill="white"/>
+        <rect x="8" y="7" width="4" height="15" rx="1" fill="white" opacity="0.8"/>
+        <rect x="14" y="2" width="4" height="20" rx="1" fill="white" opacity="0.6"/>
+        <circle cx="21" cy="6" r="2.5" fill="white" opacity="0.4"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">AnalyserLite</div>
+      <span class="logo-sub">AI-Powered BI Platform</span>
+    </div>
+  </div>
+
+  <div class="heading">Welcome back</div>
+  <div class="subheading">Sign in to your workspace</div>
+
+  {% if error %}
+  <div class="error-msg">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/login">
+    <div class="form-group">
+      <label>Username</label>
+      <input class="form-control" type="text" name="username" placeholder="Enter your username" autocomplete="username" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input class="form-control" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn-login">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Sign In
+    </button>
+  </form>
+
+  <div class="divider"><span>or</span></div>
+  <button class="btn-google" onclick="alert('Google OAuth requires backend configuration')">
+    <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    Continue with Google
+  </button>
+
+  <div class="forgot"><a href="#" onclick="alert('Password reset requires email configuration')">Forgot password?</a></div>
+
+  <div class="demo-hint">
+    <div class="demo-hint-title">&#x1F511; Demo Accounts</div>
+    <div class="demo-creds">
+      <div class="demo-cred" onclick="fillCreds('admin','admin123')">
+        <div class="demo-cred-name">Admin</div>
+        <div class="demo-cred-info">admin / admin123</div>
+      </div>
+      <div class="demo-cred" onclick="fillCreds('demo','demo123')">
+        <div class="demo-cred-name">Analyst</div>
+        <div class="demo-cred-info">demo / demo123</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature"><div class="feature-dot"></div>Dataset Manager</div>
+    <div class="feature"><div class="feature-dot"></div>AI Insights</div>
+    <div class="feature"><div class="feature-dot"></div>Visual ETL Builder</div>
+    <div class="feature"><div class="feature-dot"></div>Forecasting</div>
+    <div class="feature"><div class="feature-dot"></div>Dashboard Builder</div>
+    <div class="feature"><div class="feature-dot"></div>Reports & Export</div>
+  </div>
+</div>
+<script>
+function fillCreds(u, p) {
+  document.querySelector('[name="username"]').value = u;
+  document.querySelector('[name="password"]').value = p;
+}
+</script>
+</body>
+</html>
